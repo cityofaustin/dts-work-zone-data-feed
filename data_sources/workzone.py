@@ -117,6 +117,11 @@ class WorkZone:
                                 edited_segment["critical_corridor"]
                             )
                             edited_segment["geometry"] = merged_segments
+                            # Generating a new segment ID that is a string concatenation of the segment IDs to keep
+                            # things consistent for the UUID generator.
+                            edited_segment["segment_id"] = ";".join(
+                                str(s) for s in sorted(place_df["segment_id"])
+                            )
                             reduced_segments.append(edited_segment)
 
                         # If a multiline is returned, we failed to combine as the segments are likely disjointed

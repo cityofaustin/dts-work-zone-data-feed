@@ -160,25 +160,17 @@ def main(local_file=None):
 
     segment_closures = {}
     for rec in data:
-        direction = rec["DIRECTION"]
-        if direction is None:
-            direction = "No Direction"
-        if rec["FOLDERRSN"] not in segment_closures:
-            segment_closures[rec["FOLDERRSN"]] = {
-                rec["SEGMENT_ID"]: {rec["CLOSURE_TYPE"]: {direction.lower()}}
-            }
-        elif rec["SEGMENT_ID"] not in segment_closures[rec["FOLDERRSN"]]:
-            segment_closures[rec["FOLDERRSN"]][rec["SEGMENT_ID"]] = {
-                rec["CLOSURE_TYPE"]: {direction.lower()}
-            }
-        elif direction not in segment_closures[rec["FOLDERRSN"]][rec["SEGMENT_ID"]]:
-            segment_closures[rec["FOLDERRSN"]][rec["SEGMENT_ID"]][
-                rec["CLOSURE_TYPE"]
-            ] = {direction.lower()}
-        else:
-            segment_closures[rec["FOLDERRSN"]][rec["SEGMENT_ID"]][
-                rec["CLOSURE_TYPE"]
-            ].add(direction.lower())
+        folderrsn = rec["FOLDERRSN"]
+        segment_id = rec["SEGMENT_ID"]
+        closure_type = rec["CLOSURE_TYPE"]
+        direction = (rec["DIRECTION"] or "No Direction").lower()
+
+        # Get each level, creating it if it doesn't exist yet
+        segments = segment_closures.setdefault(folderrsn, {})
+        closure_types = segments.setdefault(segment_id, {})
+        directions = closure_types.setdefault(closure_type, set())
+
+        directions.add(direction)
 
     permit_details = {}
     excluded_keys = [
